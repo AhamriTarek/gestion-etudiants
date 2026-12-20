@@ -9,6 +9,7 @@ import io.cucumber.java.fr.Soit;
 import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.OutputType;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -22,6 +23,8 @@ public class UiSteps {
     private int port;
 
     private WebDriver driver;
+
+    private String nomAjoute;
 
     @Before("@ui or @smoke")
     public void ouvrirLeNavigateur() {
@@ -73,6 +76,20 @@ public class UiSteps {
         attendre().until(d -> message.equals(d.findElement(By.id("message")).getText()));
     }
 
+    @Quand("j'ajoute depuis l'interface un étudiant avec un email unique")
+    public void jAjouteUnEtudiantUnique() {
+        String suffixe = String.valueOf(System.currentTimeMillis());
+        nomAjoute = "Smoke " + suffixe;
+        saisir("nom", nomAjoute);
+        saisir("email", "smoke" + suffixe + "@univ.ma");
+        driver.findElement(By.id("ajouter")).click();
+    }
+
+    @Alors("l'étudiant ajouté apparaît dans la liste affichée")
+    public void lEtudiantAjouteApparait() {
+        lEtudiantApparait(nomAjoute);
+    }
+
     private void saisir(String identifiant, String valeur) {
         if (!valeur.isEmpty()) {
             driver.findElement(By.id(identifiant)).sendKeys(valeur);
@@ -80,7 +97,10 @@ public class UiSteps {
     }
 
     private WebDriverWait attendre() {
-        return new WebDriverWait(driver, Duration.ofSeconds(5));
+        WebDriverWait attente = new WebDriverWait(driver, Duration.ofSeconds(5));
+        // La liste est reconstruite par charger() : un élément périmé doit être relu, pas faire échouer le test
+        attente.ignoring(StaleElementReferenceException.class);
+        return attente;
     }
 
     private String baseUrl() {
