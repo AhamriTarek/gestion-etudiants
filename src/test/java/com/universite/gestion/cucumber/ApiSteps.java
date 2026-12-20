@@ -61,4 +61,16 @@ public class ApiSteps {
     public void laListeContient(int attendu) {
         assertEquals(attendu, repository.count());
     }
+
+    @Quand("je supprime l'étudiant d'email {string}")
+    public void jeSupprimeLEtudiantDEmail(String email) throws Exception {
+        Long id = repository.findAll().stream()
+                .filter(etudiant -> etudiant.getEmail().equals(email))
+                .findFirst().orElseThrow().getId();
+        HttpRequest requete = HttpRequest
+                .newBuilder(URI.create("http://localhost:" + port + "/api/etudiants/" + id))
+                .DELETE()
+                .build();
+        reponse = client.send(requete, HttpResponse.BodyHandlers.ofString());
+    }
 }

@@ -63,6 +63,11 @@ public class UiSteps {
                 .stream().anyMatch(li -> li.getText().contains(nom)));
     }
 
+    @Quand("je recharge la page")
+    public void jeRechargeLaPage() {
+        driver.navigate().refresh();
+    }
+
     @Alors("le message affiché est {string}")
     public void leMessageAfficheEst(String message) {
         attendre().until(d -> message.equals(d.findElement(By.id("message")).getText()));

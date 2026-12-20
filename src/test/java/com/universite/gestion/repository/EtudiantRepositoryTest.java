@@ -3,6 +3,7 @@ package com.universite.gestion.repository;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.universite.gestion.model.Etudiant;
 import org.junit.jupiter.api.Test;
@@ -29,5 +30,12 @@ class EtudiantRepositoryTest {
         repository.saveAndFlush(new Etudiant("Sara Alaoui", "sara@univ.ma"));
         assertThrows(DataIntegrityViolationException.class,
                 () -> repository.saveAndFlush(new Etudiant("Autre Nom", "sara@univ.ma")));
+    }
+
+    @Test
+    void unEtudiantSupprimeNApparaitPlusDansLaListe() {
+        Etudiant etudiant = repository.saveAndFlush(new Etudiant("Sara Alaoui", "sara@univ.ma"));
+        repository.deleteById(etudiant.getId());
+        assertTrue(repository.findAll().isEmpty());
     }
 }
