@@ -9,6 +9,7 @@ import io.cucumber.java.fr.Soit;
 import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.OutputType;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -96,7 +97,10 @@ public class UiSteps {
     }
 
     private WebDriverWait attendre() {
-        return new WebDriverWait(driver, Duration.ofSeconds(5));
+        WebDriverWait attente = new WebDriverWait(driver, Duration.ofSeconds(5));
+        // La liste est reconstruite par charger() : un élément périmé doit être relu, pas faire échouer le test
+        attente.ignoring(StaleElementReferenceException.class);
+        return attente;
     }
 
     private String baseUrl() {
