@@ -22,6 +22,6 @@ public class ApiExceptionHandler {
     @ExceptionHandler(EmailDejaUtiliseException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public Map<String, String> emailDejaUtilise(EmailDejaUtiliseException exception) {
-        return Map.of("message", "Cet email est déjà utilisé");
+        return Map.of("message", "Email déjà pris");
     }
 }
