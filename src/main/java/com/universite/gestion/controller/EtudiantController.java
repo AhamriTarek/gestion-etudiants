@@ -2,6 +2,7 @@ package com.universite.gestion.controller;
 
 import com.universite.gestion.model.Etudiant;
 import com.universite.gestion.repository.EtudiantRepository;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,5 +31,40 @@ public class EtudiantController {
         return repository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    // CREATE : ajouter un étudiant
+    @PostMapping
+    public ResponseEntity<Etudiant> ajouter(@Valid @RequestBody Etudiant etudiant) {
+        if (repository.existsByEmail(etudiant.getEmail())) {
+            throw new EmailDejaUtiliseException();
+        }
+        Etudiant cree = repository.save(new Etudiant(etudiant.getNom(), etudiant.getEmail()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(cree);
+    }
+
+    // UPDATE : modifier un étudiant
+    @PutMapping("/{id}")
+    public ResponseEntity<Etudiant> modifier(@PathVariable Long id, @Valid @RequestBody Etudiant etudiant) {
+        return repository.findById(id)
+                .map(existant -> {
+                    if (repository.existsByEmailAndIdNot(etudiant.getEmail(), id)) {
+                        throw new EmailDejaUtiliseException();
+                    }
+                    existant.setNom(etudiant.getNom());
+                    existant.setEmail(etudiant.getEmail());
+                    return ResponseEntity.ok(repository.save(existant));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // DELETE : supprimer un étudiant
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
+        if (!repository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        repository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }
